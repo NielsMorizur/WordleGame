@@ -92,14 +92,10 @@ public class WordleGameWindow extends JFrame implements KeyListener{
 
     public void endGame(){
         gameOver = true;
-        System.out.println(gameOver);
+        System.out.println("Game Over: " + gameOver);
     }
 
     public boolean checkWord(){
-        if (currentGuess == chosenWord){
-            return true;
-        }
-
         wordLetters = new HashMap<>();
         for (int i = 0; i < 5; i++){
             wordLetters.merge(chosenWord.charAt(i), 1, Integer::sum); // Set to 1 if does not exist, otherwise add 1
@@ -126,7 +122,7 @@ public class WordleGameWindow extends JFrame implements KeyListener{
                 wordLetters.merge(currentLetter, -1, Integer::sum);
             }
         }
-        return false;
+        return currentGuess.equals(chosenWord);
     }
 
     public boolean containsString(Path filePath, String target) throws IOException {
