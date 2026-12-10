@@ -1,4 +1,5 @@
 import java.awt.BasicStroke;
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -36,6 +37,7 @@ public class WordleGameWindow extends JFrame implements KeyListener{
     private Map<Character,Integer> wordLetters;
     private String currentGuess = "";
     private boolean gameOver = false;
+    private boolean win = false;
 
     public WordleGameWindow() {
         filePath = Path.of("words.txt");
@@ -52,7 +54,7 @@ public class WordleGameWindow extends JFrame implements KeyListener{
             e.printStackTrace();
         }
         chosenWord = chosenWord.toUpperCase();
-        System.out.println(chosenWord);
+        // System.out.println(chosenWord);
 
         wordLetters = new HashMap<>();
         for (int i = 0; i < 5; i++){
@@ -92,7 +94,23 @@ public class WordleGameWindow extends JFrame implements KeyListener{
 
     public void endGame(){
         gameOver = true;
-        System.out.println("Game Over: " + gameOver);
+        System.out.println("Game Over");
+        if (!win){
+            JLabel wordReveal = new JLabel(chosenWord, SwingConstants.CENTER);
+            wordReveal.setBorder(initLetterBorder);
+            wordReveal.setOpaque(true);
+            wordReveal.setBackground(backgroundColor);
+            wordReveal.setForeground(fontColor);
+            wordReveal.setHorizontalTextPosition(JLabel.CENTER);
+            wordReveal.setVerticalTextPosition(JLabel.CENTER);
+            wordReveal.setFont(new Font("Helvetica", Font.BOLD, 50));
+            
+            JPanel revealPanel = new JPanel();
+
+            revealPanel.add(wordReveal);
+            // Working on adding reveal word panel, need to use new panel and format
+        }
+        
     }
 
     public boolean checkWord(){
@@ -101,7 +119,6 @@ public class WordleGameWindow extends JFrame implements KeyListener{
             wordLetters.merge(chosenWord.charAt(i), 1, Integer::sum); // Set to 1 if does not exist, otherwise add 1
         }
 
-        System.out.println(currentGuess);
         // First pass for green letters
         for (int i = 0; i < 5; i++){
             JLabel currentLabel = letters[wordCount][i];
@@ -112,7 +129,6 @@ public class WordleGameWindow extends JFrame implements KeyListener{
                 wordLetters.merge(currentLetter, -1, Integer::sum);
             }
         }
-        System.out.println(wordLetters);
         // Second pass for yellow letters
         for (int i = 0; i < 5; i++) {
             JLabel currentLabel = letters[wordCount][i];
@@ -135,7 +151,6 @@ public class WordleGameWindow extends JFrame implements KeyListener{
     public void keyPressed(KeyEvent e) {
         if (e.getKeyCode() == KeyEvent.VK_BACK_SPACE && !gameOver) {
             if (letterCount > 0 && wordCount < 6){
-                System.out.println("Backspace");
                 letterCount--;
                 letters[wordCount][letterCount].setText("");
             }
@@ -150,7 +165,12 @@ public class WordleGameWindow extends JFrame implements KeyListener{
                         if (!checkWord()){ // Incorrect guess
                             wordCount++;
                             letterCount = 0;
+                            if (wordCount==6){
+                                win = false;
+                                endGame();
+                            }
                         }else{ // Correct guess
+                            win = true;
                             endGame(); 
                         }
                     }
@@ -171,7 +191,6 @@ public class WordleGameWindow extends JFrame implements KeyListener{
         char typedKey = e.getKeyChar();
         if (Character.isLetter(typedKey) && letterCount < 5  && wordCount < 6 && !gameOver){
             String currentLetter = String.valueOf(typedKey).toUpperCase();
-            System.out.println(currentLetter);
             letters[wordCount][letterCount].setText(currentLetter);
             letterCount++;
         }
@@ -182,3 +201,8 @@ public class WordleGameWindow extends JFrame implements KeyListener{
         window.setVisible(true);
     }
 }
+
+// To add: word reveal on fail
+// Red highlight on invalid word
+// Play again button and logic
+// Change letter borders once word is input?
