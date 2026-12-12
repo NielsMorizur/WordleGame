@@ -201,8 +201,3 @@ public class WordleGameWindow extends JFrame implements KeyListener{
         window.setVisible(true);
     }
 }
-
-// To add: word reveal on fail
-// Red highlight on invalid word
-// Play again button and logic
-// Change letter borders once word is input?
